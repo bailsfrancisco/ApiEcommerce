@@ -20,6 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+// "DbConnection": "Server=localhost,14330;Database=ApiEcommerce;User ID=sa;Password=MyStrongPass123;TrustServerCertificate=true;MultipleActiveResultSets=true"
 var dbConnectionString = builder.Configuration.GetConnectionString("DbConnection");
 // builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(dbConnectionString));
 // Seed data into the database when the application starts
