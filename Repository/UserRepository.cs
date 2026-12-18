@@ -5,7 +5,7 @@ using ApiEcommerce.Data;
 using ApiEcommerce.Models;
 using ApiEcommerce.Models.Dtos.UserDtos;
 using ApiEcommerce.Repository.Interfaces;
-using AutoMapper;
+using MapsterMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -126,7 +126,7 @@ public class UserRepository : IUserRepository
             {
                 new Claim("id", user.Id.ToString()), 
                 new Claim("username", user.UserName ?? string.Empty), 
-                new Claim(ClaimTypes.Role, roles.FirstOrDefault() ?? string.Empty), 
+                new Claim("role", roles.FirstOrDefault() ?? string.Empty), 
             }),
             Expires = DateTime.UtcNow.AddHours(2), // duración de 2hs
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

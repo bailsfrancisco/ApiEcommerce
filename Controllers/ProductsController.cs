@@ -1,9 +1,10 @@
 using ApiEcommerce.Constants;
 using ApiEcommerce.Models;
 using ApiEcommerce.Models.Dtos.ProductDtos;
+using ApiEcommerce.Models.Dtos.Responses;
 using ApiEcommerce.Repository.Interfaces;
 using Asp.Versioning;
-using AutoMapper;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,6 +26,37 @@ namespace ApiEcommerce.Controllers
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
         }
+
+        #region Products in pages
+        [AllowAnonymous]
+        [HttpGet("Paged", Name = "GetProductsInPages")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public IActionResult GetProductsInPages([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        {
+            if (pageNumber <= 0 || pageSize <= 0)
+            {
+                return BadRequest("El número de página y el tamaño de página deben ser mayores que cero.");
+            }
+
+            var products = _productRepository.GetProductsInPages(pageNumber, pageSize);
+            if (products.Count == 0)
+            {
+                return NotFound($"No se encontraron productos para la página {pageNumber} con tamaño {pageSize}.");
+            }
+
+            var totalProducts = _productRepository.GetTotalProducts();
+
+            var paginationResponse = new PaginationResponse<ProductDto>(pageNumber, pageSize, totalProducts)
+            {
+                Items = _mapper.Map<List<ProductDto>>(products)
+            };
+
+            return Ok(paginationResponse);
+        }
+        #endregion
 
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]

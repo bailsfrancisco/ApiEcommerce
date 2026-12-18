@@ -1,18 +1,18 @@
 using ApiEcommerce.Models;
 using ApiEcommerce.Models.Dtos.UserDtos;
-using AutoMapper;
+using Mapster;
 
 namespace ApiEcommerce.Mappings;
 
-public class UserProfile : Profile
+public class UserProfile : IRegister
 {
-    public UserProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<User, UserDto>().ReverseMap();
-        CreateMap<User, CreateUserDto>().ReverseMap();
-        CreateMap<User, LoginUserDto>().ReverseMap();
-        CreateMap<User, UserLoginResponseDto>().ReverseMap();
-        CreateMap<ApplicationUser, UserDataDto>().ReverseMap();
-        CreateMap<ApplicationUser, UserDto>().ReverseMap();
+        config.NewConfig<User, UserDto>().TwoWays();
+        config.NewConfig<User, CreateUserDto>().TwoWays();
+        config.NewConfig<User, LoginUserDto>().TwoWays();
+        config.NewConfig<User, UserLoginResponseDto>().TwoWays();
+        config.NewConfig<ApplicationUser, UserDataDto>().TwoWays();
+        config.NewConfig<ApplicationUser, UserDto>().TwoWays();
     }
 }

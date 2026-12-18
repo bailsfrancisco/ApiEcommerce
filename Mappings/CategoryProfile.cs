@@ -1,14 +1,14 @@
 using ApiEcommerce.Models;
 using ApiEcommerce.Models.Dtos;
-using AutoMapper;
+using Mapster;
 
 namespace ApiEcommerce.Mappings;
 
-public class CategoryProfile : Profile
+public class CategoryProfile : IRegister
 {
-    public CategoryProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<Category, CategoryDto>().ReverseMap();
-        CreateMap<Category, CreateCategoryDto>().ReverseMap();
+        config.NewConfig<Category, CategoryDto>().TwoWays();
+        config.NewConfig<Category, CreateCategoryDto>().TwoWays();
     }
 }

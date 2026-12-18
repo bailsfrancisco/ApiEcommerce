@@ -1,17 +1,17 @@
 using ApiEcommerce.Models;
 using ApiEcommerce.Models.Dtos.ProductDtos;
-using AutoMapper;
+using Mapster;
 
 namespace ApiEcommerce.Mappings;
 
-public class ProductProfile : Profile
+public class ProductProfile : IRegister
 {
-    public ProductProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<Product, ProductDto>()
-            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
-            .ReverseMap();
-        CreateMap<Product, CreateProductDto>().ReverseMap();
-        CreateMap<Product, UpdateProductDto>().ReverseMap();
+        config.NewConfig<Product, ProductDto>()
+            .Map(dest => dest.CategoryName, src => src.Category.Name)
+            .TwoWays();
+        config.NewConfig<Product, CreateProductDto>().TwoWays();
+        config.NewConfig<Product, UpdateProductDto>().TwoWays();
     }
 }

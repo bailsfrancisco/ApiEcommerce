@@ -132,4 +132,21 @@ public class ProductRepository : IProductRepository
     {
         return _applicationDbContext.SaveChanges() >= 0;
     }
+
+    #region Products in pages
+    public ICollection<Product> GetProductsInPages(int pageNumber, int pageSize)
+    {
+        return _applicationDbContext.Products
+            .Include(pr => pr.Category)
+            .OrderBy(pr => pr.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    public int GetTotalProducts()
+    {
+        return _applicationDbContext.Products.Count();
+    }
+    #endregion
 }

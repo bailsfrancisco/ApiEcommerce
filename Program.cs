@@ -13,21 +13,38 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
+using Mapster;
+using MapsterMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 var dbConnectionString = builder.Configuration.GetConnectionString("DbConnection");
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(dbConnectionString));
+// builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(dbConnectionString));
+// Seed data into the database when the application starts
+// dotnet ef database drop
+// dotnet ef database update
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(dbConnectionString)
+    .UseSeeding((context, _) =>
+    {
+        var appContext = context as ApplicationDbContext;
+        if (appContext != null)
+        {
+            DataSeeder.SeedData(appContext);
+        }
+    })
+);
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<CategoryProfile>());
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<ProductProfile>());
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<UserProfile>());
+var mappingConfig = TypeAdapterConfig.GlobalSettings;
+mappingConfig.Scan(typeof(Program).Assembly);
+builder.Services.AddSingleton(mappingConfig);
+builder.Services.AddScoped<IMapper, ServiceMapper>();
 
 // ASP.NET Core Identity: Proporciona funcionalidades de autenticación y autorización, incluyendo gestión de usuarios, roles y tokens.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
@@ -47,6 +64,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.RequireHttpsMetadata = false; // Desactiva la exigencia de HTTPS para el token (solo para desarrollo)
     options.SaveToken = true; // Guarda el token en el contexto de la solicitud
+    options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true, // Valida la clave de firma del token
@@ -54,6 +72,7 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuer = false, // No valida el emisor del token
         ValidateAudience = false, // Valida la audiencia del token
         ValidateLifetime = true, // Valida la expiración del token
+        RoleClaimType = "role",
     };
 });
 
