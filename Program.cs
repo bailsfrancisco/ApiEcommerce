@@ -20,7 +20,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-// "DbConnection": "Server=localhost,14330;Database=ApiEcommerce;User ID=sa;Password=MyStrongPass123;TrustServerCertificate=true;MultipleActiveResultSets=true"
+// Conexión SQL local docker: "DbConnection": "Server=localhost,14330;Database=ApiEcommerce;User ID=sa;Password=MyStrongPass123;TrustServerCertificate=true;MultipleActiveResultSets=true"
+// Conexión Azure SQL Database: "DbConnection": "Server=api-ecommerce-server.database.windows.net,1433;Initial Catalog=database_ApiEcommerce;Persist Security Info=False;User ID=api-ecommerce-server-web;Password=Frannba95!;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
 var dbConnectionString = builder.Configuration.GetConnectionString("DbConnection");
 // builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(dbConnectionString));
 // Seed data into the database when the application starts
